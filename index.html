@@ -1,1 +1,320 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نُطق AI - مترجم ومعلم النطق الإنجليزي الذكي</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  :root { --primary: #0066cc; --secondary: #28a745; --accent: #ff9800; --bg: #f0f4f8; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: #1e293b; margin: 0; padding: 15px; display: flex; justify-content: center; }
+  .box { max-width: 750px; width: 100%; }
+  header { text-align: center; background: linear-gradient(135deg, var(--primary), #0088ff); color: #fff; padding: 24px 18px; border-radius: 16px; margin-bottom: 16px; box-shadow: 0 4px 15px rgba(0,102,204,0.2); }
+  .quota-bar { background: #fff; padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; border-right: 5px solid var(--accent); box-shadow: 0 2px 8px rgba(0,0,0,0.05); font-size: 14px; font-weight: bold; }
+  .btn-pro { background: var(--accent); color: #fff; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+  .panel { background: #fff; padding: 18px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 16px; }
+  .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+  textarea, select { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; box-sizing: border-box; font-family: inherit; }
+  textarea { min-height: 75px; direction: ltr; margin-top: 8px; }
+  button.act { background: var(--primary); color: #fff; border: none; padding: 12px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; flex: 1; min-width: 120px; }
+  button.act:disabled { background: #94a3b8; cursor: not-allowed; }
+  .btn-cam { background: #6366f1 !important; }
+  .btn-eye { background: var(--secondary) !important; }
+  .speed-bar { background: #e2e8f0; padding: 8px 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 14px; font-weight: bold; }
+  .speed-bar select { width: auto; padding: 5px 10px; font-weight: bold; color: var(--primary); }
+  .tabs { display: flex; gap: 8px; margin-bottom: 15px; overflow-x: auto; padding-bottom: 5px; }
+  .tab-btn { background: #e2e8f0; color: #475569; border: none; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+  .tab-btn.active { background: var(--primary); color: #fff; }
+  .card { background: #fff; border-radius: 14px; padding: 24px 16px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); border-right: 5px solid var(--primary); display: flex; align-items: center; position: relative; }
+  .layers { flex: 1; text-align: center; padding: 0 8px; }
+  .pron { font-size: 18px; color: #dc2626; font-weight: bold; margin-bottom: 8px; transition: 0.3s; }
+  .hide-pron { opacity: 0; }
+  .eng { font-size: 22px; font-weight: bold; direction: ltr; margin-bottom: 8px; line-height: 1.8; }
+  .ara { font-size: 17px; color: #475569; }
+  .spk { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; border-radius: 50%; width: 46px; height: 46px; font-size: 18px; cursor: pointer; margin-left: 10px; flex-shrink: 0; }
+  .del { position: absolute; top: 8px; left: 8px; background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 15px; }
+  .w { position: relative; display: inline-block; cursor: pointer; border-bottom: 2px dashed var(--primary); margin: 0 3px; padding: 2px 5px; border-radius: 5px; }
+  .w:hover, .w.active-word { background: #dbeafe; color: #1d4ed8; }
+  .tip { visibility: hidden; opacity: 0; position: absolute; bottom: 135%; left: 50%; transform: translateX(-50%); background: #fff; padding: 6px; border-radius: 10px; min-width: 130px; z-index: 100; box-shadow: 0 8px 20px rgba(0,0,0,0.25); border: 1px solid #cbd5e1; transition: 0.2s; pointer-events: none; direction: rtl; display: flex; flex-direction: column; gap: 4px; }
+  .w:hover .tip, .w.active-word .tip { visibility: visible; opacity: 1; bottom: 125%; }
+  .box-pron { background: #fee2e2; color: #b91c1c; padding: 4px 8px; border-radius: 6px; font-size: 14px; font-weight: bold; }
+  .box-eng { background: #dbeafe; color: #1d4ed8; padding: 4px 8px; border-radius: 6px; font-size: 15px; font-weight: bold; direction: ltr; }
+  .box-ara { background: #dcfce7; color: #15803d; padding: 4px 8px; border-radius: 6px; font-size: 14px; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="box">
+  <header>
+    <h2 style="margin:0 0 6px 0;">تطبيق نُطق الذكي (Nutq AI)</h2>
+    <p style="margin:0; font-size:14px; opacity:0.95;">ترجمة فورية • نطق معرّب بالتشكيل • قراءة نشرات الأدوية والكتب بالكاميرا</p>
+  </header>
+
+  <div class="quota-bar">
+    <span id="quota-text">🎁 رصيدك المجاني اليوم: 5 محاولات</span>
+    <button class="btn-pro" onclick="activateVip()">⭐ ترقية لـ Pro</button>
+  </div>
+
+  <div class="panel">
+    <strong>✍️ اكتب نصاً إنجليزياً أو صوّر نشرة دواء / كتاب:</strong>
+    <textarea id="txt" placeholder="Example: Store at room temperature away from moisture."></textarea>
+    <div id="prev" style="display:none; text-align:center; margin-top:8px;">
+      <img id="img" style="max-height:130px; border-radius:6px;">
+      <button onclick="clrImg()" style="background:#ef4444; color:#fff; border:none; padding:5px 12px; border-radius:6px; font-size:12px;">إلغاء الصورة</button>
+    </div>
+    <input type="file" id="file" accept="image/*" capture="environment" style="display:none" onchange="upImg(event)">
+    <div class="row">
+      <button class="act" id="go" onclick="runAI()">✨ ترجمة وتعريب</button>
+      <button class="act btn-cam" onclick="document.getElementById('file').click()">📷 تصوير / صورة</button>
+      <button class="act btn-eye" onclick="tog()">👁️ إخفاء النطق</button>
+    </div>
+    <div class="speed-bar" style="flex-wrap: wrap; gap: 8px;">
+      <div>
+        <span>🗣️ لغة النطق:</span>
+        <select id="voiceLang">
+          <option value="en-US" selected>إنجليزي أمريكي (US)</option>
+          <option value="en-GB">إنجليزي بريطاني (UK)</option>
+          <option value="ar-EG">عربي (نطق الكلمة المعرّبة)</option>
+        </select>
+      </div>
+      <div>
+        <span>🐢 السرعة:</span>
+        <select id="rate">
+          <option value="0.5">بطيء جداً (0.5x)</option>
+          <option value="0.75" selected>بطيء (0.75x)</option>
+          <option value="1.0">طبيعي (1.0x)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="setCat('all', this)">الكل</button>
+    <button class="tab-btn" onclick="setCat('saved', this)">ترجماتي المحفوظة</button>
+    <button class="tab-btn" onclick="setCat('medical', this)">الأدوية والصيدلية</button>
+    <button class="tab-btn" onclick="setCat('general', this)">محادثات عامة</button>
+  </div>
+
+  <div id="list"></div>
+
+  <div id="vip-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:999; align-items:center; justify-content:center; padding:15px; box-sizing:border-box;">
+    <div style="background:#fff; max-width:420px; width:100%; padding:22px; border-radius:16px; text-align:center; box-shadow:0 10px 25px rgba(0,0,0,0.3); position:relative;">
+      <button onclick="closeVip()" style="position:absolute; top:10px; left:12px; background:none; border:none; font-size:18px; cursor:pointer; color:#64748b;">✖</button>
+      <h3 style="margin:0 0 8px 0; color:#0066cc;">⭐ الترقية إلى باقة نُطق Pro</h3>
+      <p style="font-size:14px; color:#475569; margin:0 0 12px 0;">استمتع بترجمة ونطق غير محدود وقراءة كافة نشرات الأدوية والكتب بالكاميرا يومياً.</p>
+      <div style="background:#f8fafc; border:1px dashed #cbd5e1; padding:12px; border-radius:10px; font-size:14px; margin-bottom:12px; text-align:right; line-height:1.8;">
+        <strong>💳 طرق الدفع (اشتراك شهري 50 ج.م):</strong><br>
+        • فودافون كاش (Vodafone Cash): <b dir="ltr">01011613068</b><br>
+        • إنستا باي (InstaPay): <b dir="ltr">01011613068</b>
+      </div>
+      <a id="wa-link" href="#" target="_blank" style="display:block; background:#25d366; color:#fff; text-decoration:none; padding:11px; border-radius:8px; font-weight:bold; margin-bottom:12px; font-size:15px;">💬 أرسل الإيصال واستلم الكود عبر واتساب</a>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="vip-code-input" placeholder="أدخل كود التفعيل هنا" style="flex:1; padding:9px; border:1px solid #cbd5e1; border-radius:8px; text-align:center; font-weight:bold;">
+        <button onclick="verifyVipCode()" style="background:#ff9800; color:#fff; border:none; padding:9px 15px; border-radius:8px; font-weight:bold; cursor:pointer;">تفعيل</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- نهاية الجزء الأول -->
+<script>
+  const DAILY_LIMIT = 5;
+  const WORKER_URL = atob("aHR0cHM6Ly93aXNweS10cnV0aC04ZGI3LmFkZWxhc2hvb3I3OS53b3JrZXJzLmRldi8=");
+
+  const VALID_CODES = [
+    "NUTQ-101", "NUTQ-102", "NUTQ-103", "NUTQ-104", "NUTQ-105",
+    "NUTQ-201", "NUTQ-202", "NUTQ-203", "NUTQ-204", "NUTQ-205",
+    "PRO-501", "PRO-502", "PRO-503", "PRO-504", "PRO-505",
+    "NQ-8421", "NQ-3910", "NQ-7542", "NQ-1984", "NQ-6023",
+    "NQ-4819", "NQ-9275", "NQ-3104", "NQ-5682", "NQ-7410",
+    "NQ-2953", "NQ-8164", "NQ-4390", "NQ-6721", "NQ-9508",
+    "VIP-3041", "VIP-8829", "VIP-1476", "VIP-5932", "VIP-7204",
+    "VIP-4618", "VIP-9053", "VIP-2847", "VIP-6391", "VIP-8105",
+    "VIP-3762", "VIP-5290", "VIP-9417", "VIP-1834", "VIP-7659",
+    "GOLD-112", "GOLD-248", "GOLD-375", "GOLD-491", "GOLD-536",
+    "GOLD-684", "GOLD-729", "GOLD-853", "GOLD-917", "GOLD-164",
+    "STAR-319", "STAR-482", "STAR-597", "STAR-641", "STAR-785",
+    "STAR-830", "STAR-946", "STAR-173", "STAR-268", "STAR-354"
+  ];
+
+  const defaults = [
+    { id: 1, cat: 'medical', p: "تِيكْ وَانْ تَابْلِتْ آفْتَرْ مِيلْزْ", e: "Take one tablet after meals", a: "تناول قرصاً واحداً بعد الوجبات", w: [{en:"Take",p:"تِيكْ",a:"تناول"},{en:"one",p:"وَانْ",a:"واحد"},{en:"tablet",p:"تَابْلِتْ",a:"قرص"},{en:"after",p:"آفْتَرْ",a:"بعد"},{en:"meals",p:"مِيلْزْ",a:"الوجبات"}] },
+    { id: 2, cat: 'medical', p: "كِيبْ آوْتْ أُوفْ رِيتْشْ أُوفْ تْشِيلْدْرِنْ", e: "Keep out of reach of children", a: "يُحفظ بعيداً عن متناول الأطفال", w: [{en:"Keep",p:"كِيبْ",a:"احفظ"},{en:"out",p:"آوْتْ",a:"خارج"},{en:"of",p:"أُوفْ",a:"من"},{en:"reach",p:"رِيتْشْ",a:"متناول"},{en:"of",p:"أُوفْ",a:"الـ"},{en:"children",p:"تْشِيلْدْرِنْ",a:"الأطفال"}] },
+    { id: 3, cat: 'general', p: "هَاوْ مَاتْشْ دَازْ ذِيسْ كُوسْتْ؟", e: "How much does this cost?", a: "كم يبلغ سعر هذا؟", w: [{en:"How",p:"هَاوْ",a:"كم"},{en:"much",p:"مَاتْشْ",a:"مقدار"},{en:"does",p:"دَازْ",a:"فعل مساعد"},{en:"this",p:"ذِيسْ",a:"هذا"},{en:"cost?",p:"كُوسْتْ",a:"يكلف / سعره"}] }
+  ];
+
+  let data = JSON.parse(localStorage.getItem('nutq_full_db')) || defaults;
+  let curCat = 'all', hide = false, b64 = null, mime = null, lastSpoken = "", curAudio = null;
+
+  window.onload = () => {
+    document.getElementById('wa-link').href = atob("aHR0cHM6Ly93YS5tZS8yMDEwMTTE2MTMwNjg=");
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+    if ('speechSynthesis' in window) {
+      speechSynthesis.getVoices();
+      speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices();
+    }
+    updateQuotaUI();
+    draw();
+  };
+
+  function getQuota() {
+    if (localStorage.getItem('nutq_vip') === 'true') return 999;
+    const today = new Date().toDateString();
+    let q = JSON.parse(localStorage.getItem('nutq_quota')) || { date: today, count: 0 };
+    if (q.date !== today) q = { date: today, count: 0 };
+    return DAILY_LIMIT - q.count;
+  }
+
+  function consumeQuota() {
+    if (localStorage.getItem('nutq_vip') === 'true') return;
+    const today = new Date().toDateString();
+    let q = JSON.parse(localStorage.getItem('nutq_quota')) || { date: today, count: 0 };
+    if (q.date !== today) q = { date: today, count: 0 };
+    q.count++;
+    localStorage.setItem('nutq_quota', JSON.stringify(q));
+    updateQuotaUI();
+  }
+
+  function updateQuotaUI() {
+    const rem = getQuota();
+    const el = document.getElementById('quota-text');
+    el.innerText = rem > 100 ? "👑 عضوية Pro مفعّلة (ترجمة غير محدودة)" : `🎁 رصيدك المجاني المتبقي اليوم: ${rem} من ${DAILY_LIMIT}`;
+  }
+
+  function activateVip() { document.getElementById('vip-modal').style.display = 'flex'; }
+  function closeVip() { document.getElementById('vip-modal').style.display = 'none'; }
+
+  function verifyVipCode() {
+    const code = document.getElementById('vip-code-input').value.trim().toUpperCase();
+    if (VALID_CODES.includes(code)) {
+      localStorage.setItem('nutq_vip', 'true');
+      updateQuotaUI();
+      closeVip();
+      alert("🎉 مبروك! تم تفعيل عضوية Pro غير المحدودة بنجاح.");
+    } else {
+      alert("❌ كود التفعيل غير صحيح، تأكد من كتابته بشكل سليم أو تواصل معنا.");
+    }
+  }
+
+  function upImg(e) {
+    const f = e.target.files[0]; if (!f) return;
+    mime = f.type;
+    const r = new FileReader();
+    r.onload = ev => { b64 = ev.target.result.split(',')[1]; document.getElementById('img').src = ev.target.result; document.getElementById('prev').style.display = 'block'; };
+    r.readAsDataURL(f);
+  }
+
+  function clrImg() { b64 = null; mime = null; document.getElementById('file').value = ''; document.getElementById('prev').style.display = 'none'; }
+
+  async function runAI() {
+    if (getQuota() <= 0) { activateVip(); return; }
+    const txt = document.getElementById('txt').value.trim();
+    if (!txt && !b64) return alert("اكتب نصاً أو اختر صورة");
+
+    const btn = document.getElementById('go');
+    btn.disabled = true; btn.innerText = "⏳ جاري المعالجة...";
+
+    const prompt = `Analyze this English ${b64 ? "image text" : `text: "${txt}"`}. Return ONLY valid JSON: {"p":"النطق الإنجليزي للجملة بحروف عربية مشكّلة","e":"English text","a":"الترجمة العربية","w":[{"en":"Word","p":"نطق الكلمة","a":"معناها"}]}`;
+
+    try {
+      const res = await fetch(WORKER_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: prompt, b64: b64, mime: mime })
+      });
+      let item = await res.json();
+      if (item.error) throw new Error(item.error);
+      if (Array.isArray(item)) item = item[0];
+      if (!item || typeof item !== 'object') item = {};
+      if (!Array.isArray(item.w)) item.w = [];
+      item.p = item.p || "";
+      item.e = item.e || txt;
+      item.a = item.a || "";
+
+      item.id = Date.now(); item.cat = 'saved';
+      data.unshift(item);
+      localStorage.setItem('nutq_full_db', JSON.stringify(data));
+      consumeQuota();
+      document.getElementById('txt').value = ''; clrImg(); draw();
+    } catch (err) { alert("خطأ: " + err.message); }
+    finally { btn.disabled = false; btn.innerText = "✨ ترجمة وتعريب"; }
+  }
+
+  function setCat(c, btn) {
+    curCat = c;
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    draw();
+  }
+
+  function del(id) { if(confirm("حذف هذه البطاقة؟")) { data = data.filter(x => x.id !== id); localStorage.setItem('nutq_full_db', JSON.stringify(data)); draw(); } }
+  function tog() { hide = !hide; document.querySelectorAll('.pron').forEach(el => el.classList.toggle('hide-pron', hide)); }
+  
+  function spk(enText, pronText, isHover = false) {
+    const lang = document.getElementById('voiceLang').value;
+    const isArabic = lang.startsWith('ar');
+    const cleanPron = pronText.replace(/[\u064B-\u065F]/g, '');
+    const textToSpeak = isArabic ? cleanPron : enText;
+
+    if (isHover && lastSpoken === textToSpeak) return;
+    lastSpoken = textToSpeak;
+
+    if (curAudio) { curAudio.pause(); curAudio = null; }
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    const rate = parseFloat(document.getElementById('rate').value);
+
+    if (isArabic) {
+      const voices = ('speechSynthesis' in window) ? speechSynthesis.getVoices() : [];
+      const arVoice = voices.find(v =>
+        v.lang.toLowerCase().includes('ar') ||
+        v.name.toLowerCase().includes('arabic') ||
+        v.name.includes('العربية')
+      );
+      if (arVoice) {
+        const u = new SpeechSynthesisUtterance(textToSpeak);
+        u.voice = arVoice; u.lang = arVoice.lang; u.rate = rate;
+        speechSynthesis.speak(u);
+      } else {
+        const ttsBase = atob("aHR0cHM6Ly9hcGkuc3RyZWFtZWxlbWVudHMuY29tL2thcHBhL3YyL3NwZWVjaD92b2ljZT1aZWluYSZ0ZXh0PQ==");
+        curAudio = new Audio(ttsBase + encodeURIComponent(textToSpeak));
+        curAudio.playbackRate = rate;
+        curAudio.play().catch(() => {});
+      }
+      return;
+    }
+
+    if ('speechSynthesis' in window) {
+      const u = new SpeechSynthesisUtterance(textToSpeak);
+      u.lang = lang; u.rate = rate;
+      speechSynthesis.speak(u);
+    }
+  }
+
+  function touchWord(el, enWord, pronWord) {
+    document.querySelectorAll('.w').forEach(item => item.classList.remove('active-word'));
+    el.classList.add('active-word');
+    spk(enWord, pronWord, false);
+  }
+
+  document.addEventListener('touchstart', (e) => { if (!e.target.closest('.w')) document.querySelectorAll('.w').forEach(item => item.classList.remove('active-word')); });
+
+  function draw() {
+    const filtered = curCat === 'all' ? data : data.filter(x => x.cat === curCat);
+    if (!filtered.length) { document.getElementById('list').innerHTML = '<p style="text-align:center; color:#64748b;">لا توجد جمل في هذا القسم حالياً.</p>'; return; }
+    let html = "";
+    for (let i of filtered) {
+      let wordsHtml = "";
+      for (let x of (Array.isArray(i.w) ? i.w : [])) {
+        let cleanEn = (x.en || "").replace(/[^a-zA-Z']/g, '');
+        let cleanPron = (x.p || "").replace(/'/g, "\\'");
+        wordsHtml += `<span class="w" onmouseenter="spk('${cleanEn}', '${cleanPron}', true)" onmouseleave="lastSpoken=''" onclick="touchWord(this, '${cleanEn}', '${cleanPron}')">${x.en}<span class="tip"><div class="box-pron">${x.p}</div><div class="box-eng">${x.en}</div><div class="box-ara">${x.a}</div></span></span> `;
+      }
+      let safeEn = (i.e || "").replace(/'/g, "\\'");
+      let safePron = (i.p || "").replace(/'/g, "\\'");
+      html += `<div class="card"><button class="del" onclick="del(${i.id})">✖</button><button class="spk" onclick="spk('${safeEn}', '${safePron}', false)">🔊</button><div class="layers"><div class="pron ${hide ? 'hide-pron' : ''}">${i.p}</div><div class="eng">${wordsHtml}</div><div class="ara">${i.a}</div></div></div>`;
+    }
+    document.getElementById('list').innerHTML = html;
+  }
+</script>
+</body>
+</html>
+<!-- نهاية الكود -->
 
