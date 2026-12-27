@@ -116,8 +116,7 @@
 </div>
 <!-- نهاية الجزء الأول --><script>
   const DAILY_LIMIT = 5;
-  const _k = atob("QVEuQWI4Uk42S1RDbTUtU1UzOXExbk14eXp3ejBOdjBJdGZqVHRLdF9FTkdpMG5OeEZKTWc=");
-
+ 
 
   const VALID_CODES = [
     "NUTQ-101", "NUTQ-102", "NUTQ-103", "NUTQ-104", "NUTQ-105",
@@ -195,7 +194,8 @@
 
   function clrImg() { b64 = null; mime = null; document.getElementById('file').value = ''; document.getElementById('prev').style.display = 'none'; }
 
-  async function runAI() {
+  
+      async function runAI() {
     if (getQuota() <= 0) { activateVip(); return; }
     const txt = document.getElementById('txt').value.trim();
     if (!txt && !b64) return alert("اكتب نصاً أو اختر صورة");
@@ -204,26 +204,16 @@
     btn.disabled = true; btn.innerText = "⏳ جاري المعالجة...";
 
     const prompt = `Analyze this English ${b64 ? "image text" : `text: "${txt}"`}. Return ONLY valid JSON: {"p":"النطق الإنجليزي للجملة بحروف عربية مشكّلة","e":"English text","a":"الترجمة العربية","w":[{"en":"Word","p":"نطق الكلمة","a":"معناها"}]}`;
-    const parts = [{ text: prompt }];
-    if (b64) parts.push({ inline_data: { mime_type: mime, data: b64 } });
 
     try {
-      const models = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-3-flash-preview"];
-      let json = null, lastError = "";
-      const prefix = atob("aHR0cHM6Ly9nZW5lcmF0aXZlbGFuZ3VhZ2UuZ29vZ2xlYXBpcy5jb20vdjFiZXRhL21vZGVscy8=");
+      const res = await fetch("https://workers.dev", {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ prompt: prompt, b64: b64, mime: mime })
+      });
+      const item = await res.json();
+      if (item.error) throw new Error(item.error);
 
-      for (const m of models) {
-        const res = await fetch(prefix + m + ":generateContent?key=" + _k, {
-          method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ contents: [{ parts }], generationConfig: { responseMimeType: "application/json" } })
-        });
-        json = await res.json();
-        if (!json.error) break;
-        lastError = json.error.message;
-      }
-
-      if (json.error) throw new Error(lastError);
-      const item = JSON.parse(json.candidates[0].content.parts[0].text);
       item.id = Date.now(); item.cat = 'saved';
       data.unshift(item);
       localStorage.setItem('nutq_full_db', JSON.stringify(data));
