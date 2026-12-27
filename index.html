@@ -294,7 +294,8 @@
     let html = "";
     for (let i of filtered) {
       let wordsHtml = "";
-      for (let x of i.w) {
+            for (let x of (Array.isArray(i.w) ? i.w : [])) {
+
         let cleanEn = x.en.replace(/[^a-zA-Z']/g, '');
         let cleanPron = x.p.replace(/'/g, "\\'");
         wordsHtml += `<span class="w" onmouseenter="spk('${cleanEn}', '${cleanPron}', true)" onmouseleave="lastSpoken=''" onclick="touchWord(this, '${cleanEn}', '${cleanPron}')">${x.en}<span class="tip"><div class="box-pron">${x.p}</div><div class="box-eng">${x.en}</div><div class="box-ara">${x.a}</div></span></span> `;
