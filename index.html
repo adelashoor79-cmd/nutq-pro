@@ -239,46 +239,46 @@
 
   function del(id) { if(confirm("حذف هذه البطاقة؟")) { data = data.filter(x => x.id !== id); localStorage.setItem('nutq_full_db', JSON.stringify(data)); draw(); } }
   function tog() { hide = !hide; document.querySelectorAll('.pron').forEach(el => el.classList.toggle('hide-pron', hide)); }
-    function spk(enText, pronText, isHover = false) {
+      function spk(enText, pronText, isHover = false) {
     const lang = document.getElementById('voiceLang').value;
     const isArabic = lang.startsWith('ar');
-    // إزالة التشكيل الزائد عند النطق الآلي في Chrome لكي ينطق الكلمة المعرّبة بوضوح
     const cleanPron = pronText.replace(/[\u064B-\u065F]/g, '');
     const textToSpeak = isArabic ? cleanPron : enText;
 
     if (isHover && lastSpoken === textToSpeak) return;
     lastSpoken = textToSpeak;
 
-    if ('speechSynthesis' in window) {
-      speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(textToSpeak);
-      const voices = speechSynthesis.getVoices();
+    if (curAudio) { curAudio.pause(); curAudio = null; }
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    const rate = parseFloat(document.getElementById('rate').value);
 
-      if (isArabic) {
-        const arVoice = voices.find(v =>
-          v.lang.toLowerCase().includes('ar') ||
-          v.name.toLowerCase().includes('arabic') ||
-          v.name.includes('العربية')
-        );
-        if (arVoice) {
-          u.voice = arVoice;
-          u.lang = arVoice.lang;
-        } else {
-          u.lang = 'ar-SA';
-        }
+    if (isArabic) {
+      const voices = ('speechSynthesis' in window) ? speechSynthesis.getVoices() : [];
+      const arVoice = voices.find(v =>
+        v.lang.toLowerCase().includes('ar') ||
+        v.name.toLowerCase().includes('arabic') ||
+        v.name.includes('العربية')
+      );
+      if (arVoice) {
+        const u = new SpeechSynthesisUtterance(textToSpeak);
+        u.voice = arVoice; u.lang = arVoice.lang; u.rate = rate;
+        speechSynthesis.speak(u);
       } else {
-        const enVoice = voices.find(v => v.lang.toLowerCase().includes(lang.toLowerCase()));
-        if (enVoice) u.voice = enVoice;
-        u.lang = lang;
+        // صوت بديل لمتصفح Chrome إذا لم يجد صوتاً عربياً في الجهاز
+        const ttsUrl = "https://streamelements.com" + encodeURIComponent(textToSpeak);
+        curAudio = new Audio(ttsUrl);
+        curAudio.playbackRate = rate;
+        curAudio.play().catch(() => {});
       }
+      return;
+    }
 
-      u.rate = parseFloat(document.getElementById('rate').value);
-      u.volume = 1.0;
+    if ('speechSynthesis' in window) {
+      const u = new SpeechSynthesisUtterance(textToSpeak);
+      u.lang = lang; u.rate = rate;
       speechSynthesis.speak(u);
     }
   }
-
-
 
   function touchWord(el, enWord, pronWord) {
     document.querySelectorAll('.w').forEach(item => item.classList.remove('active-word'));
