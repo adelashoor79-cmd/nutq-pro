@@ -206,8 +206,8 @@
     const prompt = `Analyze this English ${b64 ? "image text" : `text: "${txt}"`}. Return ONLY valid JSON: {"p":"النطق الإنجليزي للجملة بحروف عربية مشكّلة","e":"English text","a":"الترجمة العربية","w":[{"en":"Word","p":"نطق الكلمة","a":"معناها"}]}`;
 
     try {
-      const res = await fetch("https://workers.dev", {
-        method: 'POST',
+   const res = await fetch(atob("aHR0cHM6Ly93aXNweS10cnV0aC04ZGI3LmFkZWxhc2hvb3I3OS53b3JrZXJzLmRldi8="), {
+     method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt: prompt, b64: b64, mime: mime })
       });
