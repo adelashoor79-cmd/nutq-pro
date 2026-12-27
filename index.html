@@ -211,8 +211,11 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ prompt: prompt, b64: b64, mime: mime })
       });
-      const item = await res.json();
-      if (item.error) throw new Error(item.error);
+       let item = await res.json();
+   if (item.error) throw new Error(item.error);
+   if (Array.isArray(item)) item = item[0];
+   if (!item.w) item.w = [];
+
 
       item.id = Date.now(); item.cat = 'saved';
       data.unshift(item);
