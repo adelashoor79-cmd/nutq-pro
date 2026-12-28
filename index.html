@@ -258,3 +258,21 @@
     const filtered = curCat === 'all' ? data : data.filter(x => x.cat === curCat);
     if (!filtered.length) { document.getElementById('list').innerHTML = '<p style="text-align:center; color:#64748b;">لا توجد جمل في هذا القسم حالياً.</p>'; return; }
     let html = "";
+    for (let i of filtered) {
+      let wordsHtml = "";
+      let cLang = i.lang || 'en-US';
+      for (let x of (Array.isArray(i.w) ? i.w : [])) {
+        let cleanEn = (x.en || "").replace(/['"]/g, '');
+        let cleanPron = (x.p || "").replace(/'/g, "\\'");
+        wordsHtml += `<span class="w" onmouseenter="spk('${cleanEn}', '${cleanPron}', true, '${cLang}')" onmouseleave="lastSpoken=''" onclick="touchWord(this, '${cleanEn}', '${cleanPron}', '${cLang}')">${x.en}<span class="tip"><div class="box-pron">${x.p}</div><div class="box-eng">${x.en}</div><div class="box-ara">${x.a}</div></span></span> `;
+      }
+      let safeEn = (i.e || "").replace(/'/g, "\\'");
+      let safePron = (i.p || "").replace(/'/g, "\\'");
+      html += `<div class="card"><button class="del" onclick="del(${i.id})">✖</button><button class="spk" onclick="spk('${safeEn}', '${safePron}', false, '${cLang}')">🔊</button><div class="layers"><div class="pron ${hide ? 'hide-pron' : ''}">${i.p}</div><div class="eng">${wordsHtml}</div><div class="ara">${i.a}</div></div></div>`;
+    }
+    document.getElementById('list').innerHTML = html;
+  }
+</script>
+</body>
+</html>
+
