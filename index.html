@@ -253,7 +253,7 @@
 
   function del(id) { if(confirm("حذف هذه البطاقة؟")) { data = data.filter(x => x.id !== id); localStorage.setItem('nutq_full_db', JSON.stringify(data)); draw(); } }
   function tog() { hide = !hide; document.querySelectorAll('.pron').forEach(el => el.classList.toggle('hide-pron', hide)); }
-    function spk(enText, pronText, isHover = false) {
+  async function spk(enText, pronText, isHover = false) {
     const lang = document.getElementById('voiceLang').value;
     const isArabic = lang.startsWith('ar');
     const cleanPron = (pronText || "").replace(/[\u064B-\u065F]/g, '').trim();
@@ -263,32 +263,37 @@
     if (isHover && lastSpoken === textToSpeak) return;
     lastSpoken = textToSpeak;
 
+    if (curAudio) { curAudio.pause(); curAudio = null; }
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
     const rate = parseFloat(document.getElementById('rate').value);
 
     if (isArabic) {
-      if (typeof responsiveVoice !== 'undefined' && responsiveVoice.voiceSupport()) {
-        responsiveVoice.cancel();
-        responsiveVoice.speak(textToSpeak, "Arabic Male", { rate: rate });
-      } else if ('speechSynthesis' in window) {
-        speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(textToSpeak);
-        u.lang = 'ar-SA';
-        u.rate = rate;
-        speechSynthesis.speak(u);
+      try {
+        const res = await fetch(WORKER_URL + "?tts=" + encodeURIComponent(textToSpeak));
+        if (!res.ok) throw new Error("TTS failed");
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        curAudio = new Audio(blobUrl);
+        curAudio.playbackRate = rate;
+        await curAudio.play();
+      } catch (e) {
+        if ('speechSynthesis' in window) {
+          const u = new SpeechSynthesisUtterance(textToSpeak);
+          u.lang = 'ar-SA';
+          u.rate = rate;
+          speechSynthesis.speak(u);
+        }
       }
       return;
     }
 
     if ('speechSynthesis' in window) {
-      speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(textToSpeak);
       u.lang = lang;
       u.rate = rate;
       speechSynthesis.speak(u);
     }
   }
- 
- 
 
   function touchWord(el, enWord, pronWord) {
     document.querySelectorAll('.w').forEach(item => item.classList.remove('active-word'));
