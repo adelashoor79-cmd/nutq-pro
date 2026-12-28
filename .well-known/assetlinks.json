@@ -1,1 +1,9 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "io.github.adelashoor79_cmd.twa",
+        "sha256_cert_fingerprints": ["E5:79:EE:47:8E:33:5F:F8:C3:2D:93:72:78:0D:B2:91:AB:42:AA:EF:9F:0C:71:DD:77:C8:67:BE:7F:76:80:4B"]
+      }
+    }]
 
