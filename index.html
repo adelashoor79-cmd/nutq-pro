@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>نُطق AI - مترجم ومعلم النطق الإنجليزي الذكي</title>
+<title>نُطق AI - مترجم ومعلم نطق اللغات الذكي</title>
 <link rel="manifest" href="manifest.json">
 <style>
   :root { --primary: #0066cc; --secondary: #28a745; --accent: #ff9800; --bg: #f0f4f8; }
@@ -41,18 +41,12 @@
   .box-eng { background: #dbeafe; color: #1d4ed8; padding: 4px 8px; border-radius: 6px; font-size: 15px; font-weight: bold; direction: ltr; }
   .box-ara { background: #dcfce7; color: #15803d; padding: 4px 8px; border-radius: 6px; font-size: 14px; font-weight: bold; }
 </style>
-<script>
-  const rv = document.createElement('script');
-  rv.src = atob("aHR0cHM6Ly9jb2RlLnJlc3BvbnNpdmV2b2ljZS5vcmcvcmVzcG9uc2l2ZXZvaWNlLmpzP2tleT13R3V2ejFqeQ==");
-  document.head.appendChild(rv);
-</script>
-
 </head>
 <body>
 <div class="box">
   <header>
     <h2 style="margin:0 0 6px 0;">تطبيق نُطق الذكي (Nutq AI)</h2>
-    <p style="margin:0; font-size:14px; opacity:0.95;">ترجمة فورية • نطق معرّب بالتشكيل • قراءة نشرات الأدوية والكتب بالكاميرا</p>
+    <p style="margin:0; font-size:14px; opacity:0.95;">ترجمة فورية • نطق معرّب بالتشكيل لـ 5 لغات عالمية • قراءة الكتب والنشرات بالكاميرا</p>
   </header>
 
   <div class="quota-bar">
@@ -61,8 +55,17 @@
   </div>
 
   <div class="panel">
-    <strong>✍️ اكتب نصاً إنجليزياً أو صوّر نشرة دواء / كتاب:</strong>
-    <textarea id="txt" placeholder="Example: Store at room temperature away from moisture."></textarea>
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+      <strong>✍️ اكتب نصاً أو صوّر ورقة / كتاب:</strong>
+      <select id="targetLang" style="width:auto; padding:6px 12px; font-weight:bold; color:#0066cc; border:2px solid #0066cc;">
+        <option value="English|en-US" selected>🇺🇸 الإنجليزية (English)</option>
+        <option value="German|de-DE">🇩🇪 الألمانية (Deutsch)</option>
+        <option value="French|fr-FR">🇫🇷 الفرنسية (Français)</option>
+        <option value="Japanese|ja-JP">🇯🇵 اليابانية (日本語)</option>
+        <option value="Chinese|zh-CN">🇨🇳 الصينية (中文)</option>
+      </select>
+    </div>
+    <textarea id="txt" placeholder="اكتب النص باللغة التي اخترتها بالأعلى أو التقط صورة..."></textarea>
     <div id="prev" style="display:none; text-align:center; margin-top:8px;">
       <img id="img" style="max-height:130px; border-radius:6px;">
       <button onclick="clrImg()" style="background:#ef4444; color:#fff; border:none; padding:5px 12px; border-radius:6px; font-size:12px;">إلغاء الصورة</button>
@@ -75,9 +78,9 @@
     </div>
     <div class="speed-bar" style="flex-wrap: wrap; gap: 8px;">
       <div>
-        <span>🗣️ لغة النطق:</span>
+        <span>🗣️ صوت النطق:</span>
         <select id="voiceLang">
-          <option value="en-US" selected>إنجليزي أمريكي (US)</option>
+          <option value="auto" selected>لغة النص الأصلية (تلقائي)</option>
           <option value="en-GB">إنجليزي بريطاني (UK)</option>
           <option value="ar-EG">عربي (نطق الكلمة المعرّبة)</option>
         </select>
@@ -97,7 +100,7 @@
     <button class="tab-btn active" onclick="setCat('all', this)">الكل</button>
     <button class="tab-btn" onclick="setCat('saved', this)">ترجماتي المحفوظة</button>
     <button class="tab-btn" onclick="setCat('medical', this)">الأدوية والصيدلية</button>
-    <button class="tab-btn" onclick="setCat('general', this)">محادثات عامة</button>
+    <button class="tab-btn" onclick="setCat('general', this)">محادثات ولغات</button>
   </div>
 
   <div id="list"></div>
@@ -106,7 +109,7 @@
     <div style="background:#fff; max-width:420px; width:100%; padding:22px; border-radius:16px; text-align:center; box-shadow:0 10px 25px rgba(0,0,0,0.3); position:relative;">
       <button onclick="closeVip()" style="position:absolute; top:10px; left:12px; background:none; border:none; font-size:18px; cursor:pointer; color:#64748b;">✖</button>
       <h3 style="margin:0 0 8px 0; color:#0066cc;">⭐ الترقية إلى باقة نُطق Pro</h3>
-      <p style="font-size:14px; color:#475569; margin:0 0 12px 0;">استمتع بترجمة ونطق غير محدود وقراءة كافة نشرات الأدوية والكتب بالكاميرا يومياً.</p>
+      <p style="font-size:14px; color:#475569; margin:0 0 12px 0;">استمتع بترجمة ونطق غير محدود لـ 5 لغات عالمية وقراءة الكتب والنشرات بالكاميرا يومياً.</p>
       <div style="background:#f8fafc; border:1px dashed #cbd5e1; padding:12px; border-radius:10px; font-size:14px; margin-bottom:12px; text-align:right; line-height:1.8;">
         <strong>💳 طرق الدفع (اشتراك شهري 50 ج.م):</strong><br>
         • فودافون كاش (Vodafone Cash): <b dir="ltr">01011613068</b><br>
@@ -142,16 +145,18 @@
   ];
 
   const defaults = [
-    { id: 1, cat: 'medical', p: "تِيكْ وَانْ تَابْلِتْ آفْتَرْ مِيلْزْ", e: "Take one tablet after meals", a: "تناول قرصاً واحداً بعد الوجبات", w: [{en:"Take",p:"تِيكْ",a:"تناول"},{en:"one",p:"وَانْ",a:"واحد"},{en:"tablet",p:"تَابْلِتْ",a:"قرص"},{en:"after",p:"آفْتَرْ",a:"بعد"},{en:"meals",p:"مِيلْزْ",a:"الوجبات"}] },
-    { id: 2, cat: 'medical', p: "كِيبْ آوْتْ أُوفْ رِيتْشْ أُوفْ تْشِيلْدْرِنْ", e: "Keep out of reach of children", a: "يُحفظ بعيداً عن متناول الأطفال", w: [{en:"Keep",p:"كِيبْ",a:"احفظ"},{en:"out",p:"آوْتْ",a:"خارج"},{en:"of",p:"أُوفْ",a:"من"},{en:"reach",p:"رِيتْشْ",a:"متناول"},{en:"of",p:"أُوفْ",a:"الـ"},{en:"children",p:"تْشِيلْدْرِنْ",a:"الأطفال"}] },
-    { id: 3, cat: 'general', p: "هَاوْ مَاتْشْ دَازْ ذِيسْ كُوسْتْ؟", e: "How much does this cost?", a: "كم يبلغ سعر هذا؟", w: [{en:"How",p:"هَاوْ",a:"كم"},{en:"much",p:"مَاتْشْ",a:"مقدار"},{en:"does",p:"دَازْ",a:"فعل مساعد"},{en:"this",p:"ذِيسْ",a:"هذا"},{en:"cost?",p:"كُوسْتْ",a:"يكلف / سعره"}] }
+    { id: 1, cat: 'medical', lang: 'en-US', p: "تِيكْ وَانْ تَابْلِتْ آفْتَرْ مِيلْزْ", e: "Take one tablet after meals", a: "تناول قرصاً واحداً بعد الوجبات", w: [{en:"Take",p:"تِيكْ",a:"تناول"},{en:"one",p:"وَانْ",a:"واحد"},{en:"tablet",p:"تَابْلِتْ",a:"قرص"},{en:"after",p:"آفْتَرْ",a:"بعد"},{en:"meals",p:"مِيلْزْ",a:"الوجبات"}] },
+    { id: 2, cat: 'general', lang: 'de-DE', p: "غُوتِنْ مُورْغِنْ، فِي غِيتْ إِيسْ إِينِنْ؟", e: "Guten Morgen, wie geht es Ihnen?", a: "صباح الخير، كيف حالك؟ (ألماني)", w: [{en:"Guten",p:"غُوتِنْ",a:"طاب"},{en:"Morgen",p:"مُورْغِنْ",a:"صباح"},{en:"wie",p:"فِي",a:"كيف"},{en:"geht",p:"غِيتْ",a:"يذهب / حال"},{en:"es",p:"إِيسْ",a:"ضمير"},{en:"Ihnen?",p:"إِينِنْ",a:"حضرتك"}] },
+    { id: 3, cat: 'general', lang: 'fr-FR', p: "بُونْجُورْ، كُومُونْ تَالِي فُو؟", e: "Bonjour, comment allez-vous ?", a: "صباح الخير، كيف حالكم؟ (فرنسي)", w: [{en:"Bonjour",p:"بُونْجُورْ",a:"صباح الخير"},{en:"comment",p:"كُومُونْ",a:"كيف"},{en:"allez-vous",p:"تَالِي فُو",a:"حالكم"}] },
+    { id: 4, cat: 'general', lang: 'ja-JP', p: "كُونِّيتْشِيوَا، أُوغِينْكِي دِيسْ كَا؟", e: "こんにちは、お元気ですか？", a: "مرحباً، هل أنت بخير؟ (ياباني)", w: [{en:"こんにちは",p:"كُونِّيتْشِيوَا",a:"مرحباً"},{en:"お元気ですか",p:"أُوغِينْكِي دِيسْ كَا",a:"هل أنت بخير"}] },
+    { id: 5, cat: 'general', lang: 'zh-CN', p: "نِي هَاوْ، نِي هَاوْ مَا؟", e: "你好，你好吗？", a: "مرحباً، كيف حالك؟ (صيني)", w: [{en:"你好",p:"نِي هَاوْ",a:"مرحباً"},{en:"你好吗",p:"نِي هَاوْ مَا",a:"كيف حالك"}] }
   ];
 
   let data = JSON.parse(localStorage.getItem('nutq_full_db')) || defaults;
   let curCat = 'all', hide = false, b64 = null, mime = null, lastSpoken = "", curAudio = null;
 
   window.onload = () => {
-    document.getElementById('wa-link').href = atob("aHR0cHM6Ly93YS5tZS8yMDEwMTTE2MTMwNjg=");
+    document.getElementById('wa-link').href = atob("aHR0cHM6Ly93YS5tZS8yMDEwMTE2MTMwNjg=");
     if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
     if ('speechSynthesis' in window) {
       speechSynthesis.getVoices();
@@ -199,7 +204,6 @@
       alert("❌ كود التفعيل غير صحيح، تأكد من كتابته بشكل سليم أو تواصل معنا.");
     }
   }
-
   function upImg(e) {
     const f = e.target.files[0]; if (!f) return;
     mime = f.type;
@@ -218,7 +222,10 @@
     const btn = document.getElementById('go');
     btn.disabled = true; btn.innerText = "⏳ جاري المعالجة...";
 
-    const prompt = `Analyze this English ${b64 ? "image text" : `text: "${txt}"`}. Return ONLY valid JSON: {"p":"النطق الإنجليزي للجملة بحروف عربية مشكّلة","e":"English text","a":"الترجمة العربية","w":[{"en":"Word","p":"نطق الكلمة","a":"معناها"}]}`;
+    const langVal = document.getElementById('targetLang').value.split('|');
+    const langName = langVal[0];
+    const langCode = langVal[1];
+    const prompt = `Analyze this ${langName} ${b64 ? "image text" : `text: "${txt}"`}. Return ONLY valid JSON: {"p":"النطق الصوتي للجملة بحروف عربية مشكّلة","e":"Original text","a":"الترجمة العربية","w":[{"en":"Word","p":"نطق الكلمة بالعربية","a":"معناها"}]}`;
 
     try {
       const res = await fetch(WORKER_URL, {
@@ -235,7 +242,7 @@
       item.e = item.e || txt;
       item.a = item.a || "";
 
-      item.id = Date.now(); item.cat = 'saved';
+      item.id = Date.now(); item.cat = 'saved'; item.lang = langCode;
       data.unshift(item);
       localStorage.setItem('nutq_full_db', JSON.stringify(data));
       consumeQuota();
@@ -253,9 +260,10 @@
 
   function del(id) { if(confirm("حذف هذه البطاقة؟")) { data = data.filter(x => x.id !== id); localStorage.setItem('nutq_full_db', JSON.stringify(data)); draw(); } }
   function tog() { hide = !hide; document.querySelectorAll('.pron').forEach(el => el.classList.toggle('hide-pron', hide)); }
-  async function spk(enText, pronText, isHover = false) {
-    const lang = document.getElementById('voiceLang').value;
-    const isArabic = lang.startsWith('ar');
+  
+  async function spk(enText, pronText, isHover = false, cardLang = null) {
+    const voiceSel = document.getElementById('voiceLang').value;
+    const isArabic = voiceSel.startsWith('ar');
     const cleanPron = (pronText || "").replace(/[\u064B-\u065F]/g, '').trim();
     const textToSpeak = isArabic ? cleanPron : enText;
 
@@ -288,17 +296,19 @@
     }
 
     if ('speechSynthesis' in window) {
+      const selectedTarget = document.getElementById('targetLang').value.split('|')[1];
+      const finalLang = (voiceSel === 'en-GB') ? 'en-GB' : (cardLang || selectedTarget);
       const u = new SpeechSynthesisUtterance(textToSpeak);
-      u.lang = lang;
+      u.lang = finalLang;
       u.rate = rate;
       speechSynthesis.speak(u);
     }
   }
 
-  function touchWord(el, enWord, pronWord) {
+  function touchWord(el, enWord, pronWord, cardLang) {
     document.querySelectorAll('.w').forEach(item => item.classList.remove('active-word'));
     el.classList.add('active-word');
-    spk(enWord, pronWord, false);
+    spk(enWord, pronWord, false, cardLang);
   }
 
   document.addEventListener('touchstart', (e) => { if (!e.target.closest('.w')) document.querySelectorAll('.w').forEach(item => item.classList.remove('active-word')); });
@@ -309,14 +319,15 @@
     let html = "";
     for (let i of filtered) {
       let wordsHtml = "";
+      let cLang = i.lang || 'en-US';
       for (let x of (Array.isArray(i.w) ? i.w : [])) {
-        let cleanEn = (x.en || "").replace(/[^a-zA-Z']/g, '');
+        let cleanEn = (x.en || "").replace(/['"]/g, '');
         let cleanPron = (x.p || "").replace(/'/g, "\\'");
-        wordsHtml += `<span class="w" onmouseenter="spk('${cleanEn}', '${cleanPron}', true)" onmouseleave="lastSpoken=''" onclick="touchWord(this, '${cleanEn}', '${cleanPron}')">${x.en}<span class="tip"><div class="box-pron">${x.p}</div><div class="box-eng">${x.en}</div><div class="box-ara">${x.a}</div></span></span> `;
+        wordsHtml += `<span class="w" onmouseenter="spk('${cleanEn}', '${cleanPron}', true, '${cLang}')" onmouseleave="lastSpoken=''" onclick="touchWord(this, '${cleanEn}', '${cleanPron}', '${cLang}')">${x.en}<span class="tip"><div class="box-pron">${x.p}</div><div class="box-eng">${x.en}</div><div class="box-ara">${x.a}</div></span></span> `;
       }
       let safeEn = (i.e || "").replace(/'/g, "\\'");
       let safePron = (i.p || "").replace(/'/g, "\\'");
-      html += `<div class="card"><button class="del" onclick="del(${i.id})">✖</button><button class="spk" onclick="spk('${safeEn}', '${safePron}', false)">🔊</button><div class="layers"><div class="pron ${hide ? 'hide-pron' : ''}">${i.p}</div><div class="eng">${wordsHtml}</div><div class="ara">${i.a}</div></div></div>`;
+      html += `<div class="card"><button class="del" onclick="del(${i.id})">✖</button><button class="spk" onclick="spk('${safeEn}', '${safePron}', false, '${cLang}')">🔊</button><div class="layers"><div class="pron ${hide ? 'hide-pron' : ''}">${i.p}</div><div class="eng">${wordsHtml}</div><div class="ara">${i.a}</div></div></div>`;
     }
     document.getElementById('list').innerHTML = html;
   }
@@ -324,4 +335,3 @@
 </body>
 </html>
 <!-- نهاية الكود -->
-
