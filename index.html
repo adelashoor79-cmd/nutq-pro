@@ -263,47 +263,31 @@
     if (isHover && lastSpoken === textToSpeak) return;
     lastSpoken = textToSpeak;
 
-    if (curAudio) { curAudio.pause(); curAudio = null; }
-    if ('speechSynthesis' in window) speechSynthesis.cancel();
     const rate = parseFloat(document.getElementById('rate').value);
 
     if (isArabic) {
-      const voices = ('speechSynthesis' in window) ? speechSynthesis.getVoices() : [];
-      const arVoice = voices.find(v =>
-        v.lang.toLowerCase().includes('ar') ||
-        v.name.toLowerCase().includes('arabic') ||
-        v.name.includes('العربية')
-      );
-
-      if (arVoice) {
+      if (typeof responsiveVoice !== 'undefined' && responsiveVoice.voiceSupport()) {
+        responsiveVoice.cancel();
+        responsiveVoice.speak(textToSpeak, "Arabic Male", { rate: rate });
+      } else if ('speechSynthesis' in window) {
+        speechSynthesis.cancel();
         const u = new SpeechSynthesisUtterance(textToSpeak);
-        u.voice = arVoice;
-        u.lang = arVoice.lang;
+        u.lang = 'ar-SA';
         u.rate = rate;
         speechSynthesis.speak(u);
-      } else {
-        // محرك النطق العربي السحابي المباشر لمتصفح Chrome وجميع المتصفحات
-        const ttsBase = atob("aHR0cHM6Ly90cmFuc2xhdGUuZ29vZ2xlLmNvbS90cmFuc2xhdGVfdHRzP2llPVVURi04JmNsaWVudD1ndHgmdGw9YXImcT0=");
-        curAudio = new Audio(ttsBase + encodeURIComponent(textToSpeak));
-        curAudio.playbackRate = rate;
-        curAudio.play().catch(() => {
-          const u = new SpeechSynthesisUtterance(textToSpeak);
-          u.lang = 'ar-SA';
-          u.rate = rate;
-          speechSynthesis.speak(u);
-        });
       }
       return;
     }
 
     if ('speechSynthesis' in window) {
+      speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(textToSpeak);
       u.lang = lang;
       u.rate = rate;
       speechSynthesis.speak(u);
     }
   }
-
+ 
  
 
   function touchWord(el, enWord, pronWord) {
