@@ -15,7 +15,7 @@
   .panel { background: #fff; padding: 18px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 16px; }
   .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
   textarea, select { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; box-sizing: border-box; font-family: inherit; }
-  textarea { min-height: 75px; direction: ltr; margin-top: 8px; }
+  textarea { min-height: 75px; direction: auto; margin-top: 8px; }
   button.act { background: var(--primary); color: #fff; border: none; padding: 12px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; flex: 1; min-width: 120px; }
   button.act:disabled { background: #94a3b8; cursor: not-allowed; }
   .btn-cam { background: #6366f1 !important; }
@@ -46,7 +46,7 @@
 <div class="box">
   <header>
     <h2 style="margin:0 0 6px 0;">تطبيق نُطق الذكي (Nutq AI)</h2>
-    <p style="margin:0; font-size:14px; opacity:0.95;">ترجمة فورية • نطق معرّب بالتشكيل لـ 5 لغات عالمية • قراءة الكتب والنشرات بالكاميرا</p>
+    <p style="margin:0; font-size:14px; opacity:0.95;">ترجمة فورية من وإلى العربية • نطق معرّب بالتشكيل لـ 5 لغات • قراءة الكتب بالكاميرا</p>
   </header>
 
   <div class="quota-bar">
@@ -56,7 +56,7 @@
 
   <div class="panel">
     <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
-      <strong>✍️ اكتب نصاً أو صوّر ورقة / كتاب:</strong>
+      <strong>✍️ اكتب نصاً (عربي أو أجنبي) أو صوّر ورقة:</strong>
       <select id="targetLang" style="width:auto; padding:6px 12px; font-weight:bold; color:#0066cc; border:2px solid #0066cc;">
         <option value="English|en-US" selected>🇺🇸 الإنجليزية (English)</option>
         <option value="German|de-DE">🇩🇪 الألمانية (Deutsch)</option>
@@ -65,7 +65,7 @@
         <option value="Chinese|zh-CN">🇨🇳 الصينية (中文)</option>
       </select>
     </div>
-    <textarea id="txt" placeholder="اكتب النص باللغة التي اخترتها بالأعلى أو التقط صورة..."></textarea>
+    <textarea id="txt" placeholder="اكتب جملة بالعربية لتحويلها للألمانية/الأجنبية، أو اكتب نصاً أجنبياً لتعريبه..."></textarea>
     <div id="prev" style="display:none; text-align:center; margin-top:8px;">
       <img id="img" style="max-height:130px; border-radius:6px;">
       <button onclick="clrImg()" style="background:#ef4444; color:#fff; border:none; padding:5px 12px; border-radius:6px; font-size:12px;">إلغاء الصورة</button>
@@ -123,7 +123,133 @@
     </div>
   </div>
 </div>
-<!-- نهاية الجزء الأول -->
+<!-- نهاية الجزء 1 -->
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نُطق AI - مترجم ومعلم نطق اللغات الذكي</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  :root { --primary: #0066cc; --secondary: #28a745; --accent: #ff9800; --bg: #f0f4f8; }
+  body { font-family: 'Segoe UI', Tahoma, sans-serif; background: var(--bg); color: #1e293b; margin: 0; padding: 15px; display: flex; justify-content: center; }
+  .box { max-width: 750px; width: 100%; }
+  header { text-align: center; background: linear-gradient(135deg, var(--primary), #0088ff); color: #fff; padding: 24px 18px; border-radius: 16px; margin-bottom: 16px; box-shadow: 0 4px 15px rgba(0,102,204,0.2); }
+  .quota-bar { background: #fff; padding: 12px 16px; border-radius: 12px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: center; border-right: 5px solid var(--accent); box-shadow: 0 2px 8px rgba(0,0,0,0.05); font-size: 14px; font-weight: bold; }
+  .btn-pro { background: var(--accent); color: #fff; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; }
+  .panel { background: #fff; padding: 18px; border-radius: 14px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); margin-bottom: 16px; }
+  .row { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; align-items: center; }
+  textarea, select { width: 100%; padding: 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 15px; box-sizing: border-box; font-family: inherit; }
+  textarea { min-height: 75px; direction: auto; margin-top: 8px; }
+  button.act { background: var(--primary); color: #fff; border: none; padding: 12px 15px; border-radius: 8px; cursor: pointer; font-weight: bold; flex: 1; min-width: 120px; }
+  button.act:disabled { background: #94a3b8; cursor: not-allowed; }
+  .btn-cam { background: #6366f1 !important; }
+  .btn-eye { background: var(--secondary) !important; }
+  .speed-bar { background: #e2e8f0; padding: 8px 12px; border-radius: 8px; display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 14px; font-weight: bold; }
+  .speed-bar select { width: auto; padding: 5px 10px; font-weight: bold; color: var(--primary); }
+  .tabs { display: flex; gap: 8px; margin-bottom: 15px; overflow-x: auto; padding-bottom: 5px; }
+  .tab-btn { background: #e2e8f0; color: #475569; border: none; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: bold; cursor: pointer; white-space: nowrap; }
+  .tab-btn.active { background: var(--primary); color: #fff; }
+  .card { background: #fff; border-radius: 14px; padding: 24px 16px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.06); border-right: 5px solid var(--primary); display: flex; align-items: center; position: relative; }
+  .layers { flex: 1; text-align: center; padding: 0 8px; }
+  .pron { font-size: 18px; color: #dc2626; font-weight: bold; margin-bottom: 8px; transition: 0.3s; }
+  .hide-pron { opacity: 0; }
+  .eng { font-size: 22px; font-weight: bold; direction: ltr; margin-bottom: 8px; line-height: 1.8; }
+  .ara { font-size: 17px; color: #475569; }
+  .spk { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; border-radius: 50%; width: 46px; height: 46px; font-size: 18px; cursor: pointer; margin-left: 10px; flex-shrink: 0; }
+  .del { position: absolute; top: 8px; left: 8px; background: none; border: none; color: #94a3b8; cursor: pointer; font-size: 15px; }
+  .w { position: relative; display: inline-block; cursor: pointer; border-bottom: 2px dashed var(--primary); margin: 0 3px; padding: 2px 5px; border-radius: 5px; }
+  .w:hover, .w.active-word { background: #dbeafe; color: #1d4ed8; }
+  .tip { visibility: hidden; opacity: 0; position: absolute; bottom: 135%; left: 50%; transform: translateX(-50%); background: #fff; padding: 6px; border-radius: 10px; min-width: 130px; z-index: 100; box-shadow: 0 8px 20px rgba(0,0,0,0.25); border: 1px solid #cbd5e1; transition: 0.2s; pointer-events: none; direction: rtl; display: flex; flex-direction: column; gap: 4px; }
+  .w:hover .tip, .w.active-word .tip { visibility: visible; opacity: 1; bottom: 125%; }
+  .box-pron { background: #fee2e2; color: #b91c1c; padding: 4px 8px; border-radius: 6px; font-size: 14px; font-weight: bold; }
+  .box-eng { background: #dbeafe; color: #1d4ed8; padding: 4px 8px; border-radius: 6px; font-size: 15px; font-weight: bold; direction: ltr; }
+  .box-ara { background: #dcfce7; color: #15803d; padding: 4px 8px; border-radius: 6px; font-size: 14px; font-weight: bold; }
+</style>
+</head>
+<body>
+<div class="box">
+  <header>
+    <h2 style="margin:0 0 6px 0;">تطبيق نُطق الذكي (Nutq AI)</h2>
+    <p style="margin:0; font-size:14px; opacity:0.95;">ترجمة فورية من وإلى العربية • نطق معرّب بالتشكيل لـ 5 لغات • قراءة الكتب بالكاميرا</p>
+  </header>
+
+  <div class="quota-bar">
+    <span id="quota-text">🎁 رصيدك المجاني اليوم: 5 محاولات</span>
+    <button class="btn-pro" onclick="activateVip()">⭐ ترقية لـ Pro</button>
+  </div>
+
+  <div class="panel">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:6px;">
+      <strong>✍️ اكتب نصاً (عربي أو أجنبي) أو صوّر ورقة:</strong>
+      <select id="targetLang" style="width:auto; padding:6px 12px; font-weight:bold; color:#0066cc; border:2px solid #0066cc;">
+        <option value="English|en-US" selected>🇺🇸 الإنجليزية (English)</option>
+        <option value="German|de-DE">🇩🇪 الألمانية (Deutsch)</option>
+        <option value="French|fr-FR">🇫🇷 الفرنسية (Français)</option>
+        <option value="Japanese|ja-JP">🇯🇵 اليابانية (日本語)</option>
+        <option value="Chinese|zh-CN">🇨🇳 الصينية (中文)</option>
+      </select>
+    </div>
+    <textarea id="txt" placeholder="اكتب جملة بالعربية لتحويلها للألمانية/الأجنبية، أو اكتب نصاً أجنبياً لتعريبه..."></textarea>
+    <div id="prev" style="display:none; text-align:center; margin-top:8px;">
+      <img id="img" style="max-height:130px; border-radius:6px;">
+      <button onclick="clrImg()" style="background:#ef4444; color:#fff; border:none; padding:5px 12px; border-radius:6px; font-size:12px;">إلغاء الصورة</button>
+    </div>
+    <input type="file" id="file" accept="image/*" capture="environment" style="display:none" onchange="upImg(event)">
+    <div class="row">
+      <button class="act" id="go" onclick="runAI()">✨ ترجمة وتعريب</button>
+      <button class="act btn-cam" onclick="document.getElementById('file').click()">📷 تصوير / صورة</button>
+      <button class="act btn-eye" onclick="tog()">👁️ إخفاء النطق</button>
+    </div>
+    <div class="speed-bar" style="flex-wrap: wrap; gap: 8px;">
+      <div>
+        <span>🗣️ صوت النطق:</span>
+        <select id="voiceLang">
+          <option value="auto" selected>لغة النص الأصلية (تلقائي)</option>
+          <option value="en-GB">إنجليزي بريطاني (UK)</option>
+          <option value="ar-EG">عربي (نطق الكلمة المعرّبة)</option>
+        </select>
+      </div>
+      <div>
+        <span>🐢 السرعة:</span>
+        <select id="rate">
+          <option value="0.5">بطيء جداً (0.5x)</option>
+          <option value="0.75" selected>بطيء (0.75x)</option>
+          <option value="1.0">طبيعي (1.0x)</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="setCat('all', this)">الكل</button>
+    <button class="tab-btn" onclick="setCat('saved', this)">ترجماتي المحفوظة</button>
+    <button class="tab-btn" onclick="setCat('medical', this)">الأدوية والصيدلية</button>
+    <button class="tab-btn" onclick="setCat('general', this)">محادثات ولغات</button>
+  </div>
+
+  <div id="list"></div>
+
+  <div id="vip-modal" style="display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.6); z-index:999; align-items:center; justify-content:center; padding:15px; box-sizing:border-box;">
+    <div style="background:#fff; max-width:420px; width:100%; padding:22px; border-radius:16px; text-align:center; box-shadow:0 10px 25px rgba(0,0,0,0.3); position:relative;">
+      <button onclick="closeVip()" style="position:absolute; top:10px; left:12px; background:none; border:none; font-size:18px; cursor:pointer; color:#64748b;">✖</button>
+      <h3 style="margin:0 0 8px 0; color:#0066cc;">⭐ الترقية إلى باقة نُطق Pro</h3>
+      <p style="font-size:14px; color:#475569; margin:0 0 12px 0;">استمتع بترجمة ونطق غير محدود لـ 5 لغات عالمية وقراءة الكتب والنشرات بالكاميرا يومياً.</p>
+      <div style="background:#f8fafc; border:1px dashed #cbd5e1; padding:12px; border-radius:10px; font-size:14px; margin-bottom:12px; text-align:right; line-height:1.8;">
+        <strong>💳 طرق الدفع (اشتراك شهري 50 ج.م):</strong><br>
+        • فودافون كاش (Vodafone Cash): <b dir="ltr">01011613068</b><br>
+        • إنستا باي (InstaPay): <b dir="ltr">01011613068</b>
+      </div>
+      <a id="wa-link" href="#" target="_blank" style="display:block; background:#25d366; color:#fff; text-decoration:none; padding:11px; border-radius:8px; font-weight:bold; margin-bottom:12px; font-size:15px;">💬 أرسل الإيصال واستلم الكود عبر واتساب</a>
+      <div style="display:flex; gap:6px;">
+        <input type="text" id="vip-code-input" placeholder="أدخل كود التفعيل هنا" style="flex:1; padding:9px; border:1px solid #cbd5e1; border-radius:8px; text-align:center; font-weight:bold;">
+        <button onclick="verifyVipCode()" style="background:#ff9800; color:#fff; border:none; padding:9px 15px; border-radius:8px; font-weight:bold; cursor:pointer;">تفعيل</button>
+      </div>
+    </div>
+  </div>
+</div>
+<!-- نهاية الجزء 1 -->
 <script>
   const DAILY_LIMIT = 5;
   const WORKER_URL = atob("aHR0cHM6Ly93aXNweS10cnV0aC04ZGI3LmFkZWxhc2hvb3I3OS53b3JrZXJzLmRldi8=");
@@ -204,6 +330,7 @@
       alert("❌ كود التفعيل غير صحيح، تأكد من كتابته بشكل سليم أو تواصل معنا.");
     }
   }
+<!-- نهاية الجزء 2 -->
   function upImg(e) {
     const f = e.target.files[0]; if (!f) return;
     mime = f.type;
@@ -225,7 +352,8 @@
     const langVal = document.getElementById('targetLang').value.split('|');
     const langName = langVal[0];
     const langCode = langVal[1];
-    const prompt = `Analyze this ${langName} ${b64 ? "image text" : `text: "${txt}"`}. Return ONLY valid JSON: {"p":"النطق الصوتي للجملة بحروف عربية مشكّلة","e":"Original text","a":"الترجمة العربية","w":[{"en":"Word","p":"نطق الكلمة بالعربية","a":"معناها"}]}`;
+
+    const prompt = `If the input is in Arabic, translate it into ${langName}, put the ${langName} translation in "e", its Arabic phonetic pronunciation with diacritics in "p", the original Arabic meaning in "a", and break down the ${langName} words in "w". If the input is in ${langName} (or image), analyze it into Arabic. Input: ${b64 ? "Analyze attached image" : `"${txt}"`}. Return ONLY valid JSON: {"p":"النطق الصوتي للجملة الأجنبية بحروف عربية مشكّلة","e":"النص باللغة الأجنبية (${langName})","a":"المعنى باللغة العربية","w":[{"en":"الكلمة الأجنبية","p":"نطق الكلمة بحروف عربية","a":"معناها بالعربي"}]}`;
 
     try {
       const res = await fetch(WORKER_URL, {
@@ -261,7 +389,7 @@
   function del(id) { if(confirm("حذف هذه البطاقة؟")) { data = data.filter(x => x.id !== id); localStorage.setItem('nutq_full_db', JSON.stringify(data)); draw(); } }
   function tog() { hide = !hide; document.querySelectorAll('.pron').forEach(el => el.classList.toggle('hide-pron', hide)); }
   
-  async function spk(enText, pronText, isHover = false, cardLang = null) {
+  function spk(enText, pronText, isHover = false, cardLang = null) {
     const voiceSel = document.getElementById('voiceLang').value;
     const isArabic = voiceSel.startsWith('ar');
     const cleanPron = (pronText || "").replace(/[\u064B-\u065F]/g, '').trim();
@@ -276,22 +404,16 @@
     const rate = parseFloat(document.getElementById('rate').value);
 
     if (isArabic) {
-      try {
-        const res = await fetch(WORKER_URL + "?tts=" + encodeURIComponent(textToSpeak));
-        if (!res.ok) throw new Error("TTS failed");
-        const blob = await res.blob();
-        const blobUrl = URL.createObjectURL(blob);
-        curAudio = new Audio(blobUrl);
-        curAudio.playbackRate = rate;
-        await curAudio.play();
-      } catch (e) {
+      curAudio = new Audio(WORKER_URL + "?tts=" + encodeURIComponent(textToSpeak));
+      curAudio.playbackRate = rate;
+      curAudio.play().catch(() => {
         if ('speechSynthesis' in window) {
           const u = new SpeechSynthesisUtterance(textToSpeak);
           u.lang = 'ar-SA';
           u.rate = rate;
           speechSynthesis.speak(u);
         }
-      }
+      });
       return;
     }
 
